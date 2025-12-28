@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>詳細</title>
+</head>
+<body>
+
+<h1 id="title"></h1>
+
+<input id="editPlace">
+<br>
+<textarea id="editReason"></textarea>
+<br>
+
+<button id="saveBtn">保存</button>
+<button id="deleteBtn">削除</button>
+
+<script>
+"use strict";
+
+const id = new URLSearchParams(location.search).get("id");
+
+const titleEl = document.getElementById("title");
+const editPlace = document.getElementById("editPlace");
+const editReason = document.getElementById("editReason");
+const saveBtn = document.getElementById("saveBtn");
+const deleteBtn = document.getElementById("deleteBtn");
+
+// 表示
+fetch(`/api/house/${id}`)
+  .then(res => res.json())
+  .then(h => {
+    titleEl.innerText = h.place;
+    editPlace.value = h.place;
+    editReason.value = h.reason;
+  });
+
+// 編集
+saveBtn.onclick = () => {
+  fetch(`/api/house/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      place: editPlace.value,
+      reason: editReason.value
+    })
+  }).then(() => alert("更新しました"));
+};
+
+// 削除
+deleteBtn.onclick = () => {
+  if (!confirm("本当に削除しますか？")) return;
+
+  fetch(`/api/house/${id}`, { method: "DELETE" })
+    .then(() => location.href = "index.html");
+};
+</script>
+
+</body>
+</html>
